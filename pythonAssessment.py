@@ -4,7 +4,6 @@ Text analysis tasks on a news article.
 """
 
 import re
-from collections import Counter
 
 ARTICLE_FILE = "news_article.txt"
 
@@ -23,39 +22,78 @@ def get_words(text):
 
 def count_specific_word(text, word):
     """Return how many times `word` appears in `text` (0 if none)."""
-    return get_words(text).count(word.lower())
+    words = get_words(text)
+    target = word.lower()
+    count = 0
+    for current in words:
+        if current == target:
+            count += 1
+    return count
 
 
 def identify_most_common_word(text):
     """Return the most common word in `text`, or None for an empty string."""
     words = get_words(text)
-    if not words:
+    if len(words) == 0:
         return None
-    return Counter(words).most_common(1)[0][0]
+
+    counts = {}
+    for current in words:
+        if current in counts:
+            counts[current] += 1
+        else:
+            counts[current] = 1
+
+    most_common = None
+    highest = 0
+    for current, total in counts.items():
+        if total > highest:
+            highest = total
+            most_common = current
+    return most_common
 
 
 def calculate_average_word_length(text):
     """Return the average word length as a float (0 for an empty string)."""
     words = get_words(text)
-    if not words:
+    if len(words) == 0:
         return 0
-    return sum(len(word) for word in words) / len(words)
+
+    total_letters = 0
+    for current in words:
+        total_letters += len(current)
+    return total_letters / len(words)
 
 
 def count_paragraphs(text):
     """Return the number of paragraphs (blocks separated by empty lines). Empty string -> 1."""
-    if not text.strip():
+    if text.strip() == "":
         return 1
-    paragraphs = [p for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
-    return len(paragraphs)
+
+    lines = text.split("\n")
+    count = 0
+    inside_paragraph = False
+    index = 0
+    while index < len(lines):
+        if lines[index].strip() == "":
+            inside_paragraph = False
+        elif not inside_paragraph:
+            count += 1
+            inside_paragraph = True
+        index += 1
+    return count
 
 
 def count_sentences(text):
     """Return the number of sentences (ending in . ! or ?). Empty string -> 1."""
-    if not text.strip():
+    if text.strip() == "":
         return 1
-    sentences = [s for s in re.split(r"[.!?]+", text) if s.strip()]
-    return len(sentences)
+
+    count = 0
+    for piece in re.split(r"[.!?]+", text):
+        if piece.strip() != "":
+            count += 1
+    return count
 
 
 def main():
